@@ -1,0 +1,107 @@
+*{
+    margin: 0;
+    padding: 0;
+}
+
+.root {
+  --bg: #f0f2f5;
+  --card: #ffffff;
+  --text: #000;
+  --blue: #1877f2;
+}
+.dark {
+  --bg: #18191a;
+  --card: #242526;
+  --text: #e4e6eb;
+}
+body {
+     margin: 0;
+      font-family: Arial;
+        color: var(--text);
+        background-color: #F5B7;
+    }
+.header {
+     background: #1877f2;
+      color: white;
+       padding: 10px; 
+       text-align: center;
+       font-size: 30px;
+       width: 170px;
+       margin: 9px;
+    }
+.toggle {
+     position: absolute; 
+     top: 15px; 
+     right: 15px; 
+     background:black; 
+     color:var(--blue);
+      border:none; 
+      padding:5px 10px;
+       border-radius:6px; 
+       cursor:pointer;
+       /* background-color: #1877f2; */
+       font-size: 40px;
+    }
+.feed {
+     width: 500px;
+      margin: 20px auto;
+      font-size: 40px;
+      
+    }
+.post-box { 
+    background:white;
+     padding-right: 70px;
+     padding-left: 20px;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      width: 100%;
+    }
+.post-box textarea {
+     font-size: 40px;
+      padding:8px;
+       margin-bottom:8px;
+       width: 100%;
+       border-radius:6px; 
+       border:1px solid #ccc;
+       margin-top: 20px;
+       border: none;
+    }
+.post-box button { 
+    background: var(--blue);
+     color:white;
+     margin-bottom: 30px;
+     font-size: 30px;
+     background-color: #1877f2;
+     
+
+      border:none; 
+      padding:8px 12px; 
+      border-radius:6px;
+       cursor:pointer;
+    }
+    #friendRequestsContainer button{
+        padding: 30px;
+        font-size: 30px;
+        background-color: #1877f2;
+        border: 1px solid white;
+        color: white;
+        border-radius: 30px;
+        margin-top: 20px;
+    }
+
+.post { background: var(--card); padding:60px;border-radius:18px; margin-bottom:15px; background-color: white;}
+.post img.profile-pic { width:40px; height:40px; border-radius:50%; object-fit:cover; vertical-align:middle; margin-right:8px;}
+
+.post img.post-img { max-width:100%; border-radius:6px; margin-top:5px;}
+.like-btn, .comment-btn, .share-btn { background:none; border:none; color:var(--blue); cursor:pointer; font-weight:bold; margin-right:10px;
+font-size: 30px; margin-top: 30px;}
+.comment-section { margin-top:10px; padding-left:20px;}
+.comment { background:#eee; padding:8px 8px; border-radius:6px; margin-bottom:15px;}
+.comment input { width:100%; padding:5px; margin-right:5px; ;}
+.comment-section button { padding:5px 8px; border-radius:6px; background:var(--blue); color:#1877f2; border:none; cursor:pointer; font-size: 30px;}
+.comment-section input{
+ padding:40px ;
+ margin-bottom: 30px;
+ font-size: 23px;
+}
+

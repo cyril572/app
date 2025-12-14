@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Friends / Follow</title>
+<style>
+:root {
+  --bg: #f0f2f5;
+  --card: #fff;
+  --text: #000;
+  --blue: #1877f2;
+}
+.dark { --bg:#18191a; --card:#242526; --text:#e4e6eb; padding: 40px; }
+
+body { margin:0; font-family:Arial; background:var(--bg); color:var(--text); background-color: #F5B7; font-size: 30px;}
+.header { background:var(--blue); color:white; padding:10px; text-align:center; }
+.toggle { position:absolute; top:15px; right:15px; background:white; color:var(--blue); border:none; padding:5px 10px; border-radius:6px; cursor:pointer; }
+.container { width:500px; margin:20px auto;}
+.search { width:100%; padding:8px; margin-bottom:15px; border-radius:6px; border:1px solid #ccc; font-size: 30px;}
+.user { background:var(--card); padding:10px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
+.user img { width:40px; height:40px; border-radius:50%; object-fit:cover; margin-right:10px; }
+.user-info { display:flex; align-items:center; }
+.user button { background:var(--blue); color:white; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-size: x-large;}
+.friend-requests { margin-bottom:20px; }
+.friend-requests div { background:var(--card); border-radius:8px; margin-bottom:5px; display:flex; justify-content:space-between; align-items:center; }
+.friend-requests button { margin-left:5px;}
+</style>
+</head>
+<body>
+<div class="header">Friends / Follow</div>
+<button class="toggle" onclick="toggleMode()">🌙</button>
+
+<div class="container">
+  <input type="text" id="searchInput" class="search" placeholder="Search users by name..." oninput="searchUsers()">
+  
+  <div class="friend-requests" id="friendRequestsContainer">
+    <h3>Friend Requests</h3>
+  </div>
+  
+  <div id="usersContainer">
+    <h3>All Users</h3>
+  </div>
+   <p><a href="chat.html" style="color:#1877f2; text-decoration: none;">Chat Friends</a></p>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+// Firebase Config - REPLACE WITH YOUR OWN
+const firebaseConfig = {
+  apiKey: "AIzaSyAygGBBR5HieXwdsL9f7M8uhaoh-mYHSuc",
+        authDomain: "website-53417.firebaseapp.com",
+        projectId: "website-53417",
+        storageBucket: "website-53417.firebasestorage.app",
+        messagingSenderId: "1049856174962",
+        appId: "1:1049856174962:web:04fdd8707515fdbe6a8beb",
+        measurementId: "G-WPEBYN7643"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// Dark mode
+function toggleMode() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("mode", document.body.classList.contains("dark") ? "dark" : "light");
+}
+window.onload = () => {
+  if(localStorage.getItem("mode")==="dark") document.body.classList.add("dark");
+};
+
+// Auth check
+let currentUser;
+auth.onAuthStateChanged(user=>{
+  if(!user) window.location.href="login.html";
+  else {
+    currentUser = user;
+    loadFriendRequests();
+    loadAllUsers();
+  }
+});
+
+// --- FRIEND REQUESTS ---
+function loadFriendRequests(){
+  const container = document.getElementById("friendRequestsContainer");
+  container.innerHTML = "<h3>Friend Requests</h3>";
+  db.collection("users").doc(currentUser.uid).get().then(doc=>{
+    const requests = doc.data().friendRequests || [];
+    requests.forEach(uid=>{
+      db.collection("users").doc(uid).get().then(u=>{
+        const div = document.createElement("div");
+        div.innerHTML = `<span>${u.data().username}</span>
+          <div>
+            <button onclick="acceptRequest('${uid}')">Accept</button>
+            <button onclick="declineRequest('${uid}')">Decline</button>
+          </div>`;
+        container.appendChild(div);
+      });
+    });
+  });
+}
+
+function acceptRequest(uid){
+  const userRef = db.collection("users").doc(currentUser.uid);
+  const senderRef = db.collection("users").doc(uid);
+  userRef.update({
+    friends: firebase.firestore.FieldValue.arrayUnion(uid),
+    friendRequests: firebase.firestore.FieldValue.arrayRemove(uid)
+  });
+  senderRef.update({
+    friends: firebase.firestore.FieldValue.arrayUnion(currentUser.uid)
+  }).then(()=>loadFriendRequests());
+}
+
+function declineRequest(uid){
+  db.collection("users").doc(currentUser.uid).update({
+    friendRequests: firebase.firestore.FieldValue.arrayRemove(uid)
+  }).then(()=>loadFriendRequests());
+}
+
+// --- ALL USERS ---
+let allUsers = [];
+function loadAllUsers(){
+  const container = document.getElementById("usersContainer");
+  container.innerHTML = "<h3>All Users</h3>";
+  db.collection("users").get().then(snapshot=>{
+    allUsers = [];
+    snapshot.forEach(doc=>{
+      if(doc.id !== currentUser.uid){
+        allUsers.push({uid: doc.id, data: doc.data()});
+      }
+    });
+    displayUsers(allUsers);
+  });
+}
+
+function displayUsers(users){
+  const container = document.getElementById("usersContainer");
+  container.innerHTML = "<h3>All Users</h3>";
+  users.forEach(u=>{
+    const div = document.createElement("div");
+    div.classList.add("user");
+    div.innerHTML = `<div class="user-info">
+        <img src="${u.data.photoURL || 'https://via.placeholder.com/40'}">
+        <span>${u.data.username}</span>
+      </div>
+      <button onclick="sendRequest('${u.uid}')">Send Request</button>`;
+    container.appendChild(div);
+  });
+}
+
+// --- SEARCH USERS ---
+function searchUsers(){
+  const query = document.getElementById("searchInput").value.toLowerCase();
+  const filtered = allUsers.filter(u => u.data.username.toLowerCase().includes(query));
+  displayUsers(filtered);
+}
+
+// --- SEND FRIEND REQUEST ---
+function sendRequest(uid){
+  db.collection("users").doc(uid).update({
+    friendRequests: firebase.firestore.FieldValue.arrayUnion(currentUser.uid)
+  }).then(()=>{
+    alert("Friend request sent!");
+    loadAllUsers();
+  });
+}
+
+
+
+  
+
+</script>
+</body>
+</html>

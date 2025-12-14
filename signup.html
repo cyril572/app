@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sign Up</title>
+<link rel="stylesheet" href="signup.css">
+
+<!-- <style>
+:root {
+  --bg: #f0f2f5;
+  --card: #ffffff;
+  --text: #000;
+  --blue: #1877f2;
+}
+
+.dark {
+  --bg: #18191a;
+  --card: #242526;
+  --text: #e4e6eb;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  font-family: Arial, sans-serif;
+  color: var(--text);
+}
+
+.signup-box {
+  width: 380px;
+  background: var(--card);
+  margin: 80px auto;
+  padding: 25px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+h2 {
+  color: var(--blue);
+}
+
+input, textarea {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  background: var(--blue);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.toggle {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+}
+</style> -->
+</head>
+
+<body>
+
+<button class="toggle" onclick="toggleMode()">🌙</button>
+
+<div class="signup-box">
+  <h2>Create Account</h2>
+
+  <input type="text" id="username" placeholder="Username *">
+  <textarea id="bio" placeholder="Bio (optional)"></textarea>
+
+  <input type="email" id="email" placeholder="Email *">
+  <input type="password" id="password" placeholder="Password *">
+
+  <input type="file" id="photo">
+
+  <button onclick="signUp()">Sign Up</button>
+  <p id="msg"></p>
+  <p style="font-size: 30px; margin-top: 30px;">already have an account <a href="login.html">login</a></p>
+</div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAygGBBR5HieXwdsL9f7M8uhaoh-mYHSuc",
+        authDomain: "website-53417.firebaseapp.com",
+        projectId: "website-53417",
+        storageBucket: "website-53417.firebasestorage.app",
+        messagingSenderId: "1049856174962",
+        appId: "1:1049856174962:web:04fdd8707515fdbe6a8beb",
+        measurementId: "G-WPEBYN7643",
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
+
+// 🌗 DARK MODE
+function toggleMode() {
+  document.body.classList.toggle("dark");
+}
+
+// 🔐 SIGN UP
+function signUp() {
+  const username = document.getElementById("username").value;
+  const bio = document.getElementById("bio").value;
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const photo = document.getElementById("photo").files[0];
+  const msg = document.getElementById("msg");
+
+  if (!username || !email || !password) {
+    msg.style.color = "red";
+    msg.innerText = "Please fill required fields";
+    return;
+  }
+
+  auth.createUserWithEmailAndPassword(email, password)
+    .then(cred => {
+      const uid = cred.user.uid;
+
+      // Save basic profile
+      return db.collection("users").doc(uid).set({
+        username,
+        bio,
+        email,
+        friendsCount: 0,
+        likesCount: 0,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      }).then(() => {
+        // Optional photo upload
+        if (photo) {
+          const ref = storage.ref("profiles/" + uid);
+          return ref.put(photo).then(() =>
+            ref.getDownloadURL().then(url =>
+              db.collection("users").doc(uid).update({ photoURL: url })
+            )
+          );
+        }
+      });
+    })
+    .then(() => {
+      window.location.href = "login.html";
+    })
+    .catch(err => {
+      if (err.code === "auth/email-already-in-use") {
+        window.location.href = "login.html";
+      } else {
+        msg.style.color = "red";
+        msg.innerText = err.message;
+      }
+    });
+}
+</script>
+
+</body>
+</html>

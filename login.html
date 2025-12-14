@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <link rel="stylesheet" href="login.css">
+
+  <style>
+    /* body {
+      margin: 0;
+      padding: 0;
+      background: #f0f2f5;
+      font-family: Arial, sans-serif;
+    }
+
+    .login-box {
+      width: 360px;
+      background: white;
+      padding: 30px;
+      margin: 120px auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+
+    .login-box h1 {
+      color: #1877f2;
+      margin-bottom: 5px;
+    }
+
+    .login-box p {
+      color: #606770;
+      margin-bottom: 20px;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #dddfe2;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .login-box button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      background: #1877f2;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .login-box button:hover {
+      background: #166fe5;
+    }
+
+    #message {
+      margin-top: 15px;
+      font-size: 14px;
+      color: red;
+    }
+
+    .signup-link {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .signup-link a {
+      color: #1877f2;
+      text-decoration: none;
+    } */
+  </style>
+</head>
+
+<body>
+
+  <div class="login-box">
+    <h1>Anonymous Dating App</h1>
+    <p>Login to your account</p>
+
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+
+    <button onclick="login()">Log In</button>
+
+    <p id="message"></p>
+
+    <div class="signup-link">
+      Don’t have an account? <a href="index.html">Sign Up</a>
+    </div>
+  </div>
+
+  <img src="mee.jpg" alt="">
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+  <script>
+    // 🔥 SAME FIREBASE CONFIG
+    const firebaseConfig = {
+     apiKey: "AIzaSyAygGBBR5HieXwdsL9f7M8uhaoh-mYHSuc",
+        authDomain: "website-53417.firebaseapp.com",
+        projectId: "website-53417",
+        storageBucket: "website-53417.firebasestorage.app",
+        messagingSenderId: "1049856174962",
+        appId: "1:1049856174962:web:04fdd8707515fdbe6a8beb",
+        measurementId: "G-WPEBYN7643"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    // 🔐 LOGIN FUNCTION
+    function login() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const message = document.getElementById("message");
+
+      if (email === "" || password === "") {
+        message.innerText = "Please fill all fields";
+        return;
+      }
+
+      auth.signInWithEmailAndPassword(email, password)
+        .then(() => {
+          // ✅ Redirect after login
+          window.location.href = "profile.html";
+        })
+        .catch(error => {
+          message.innerText = error.message;
+        });
+    }
+  </script>
+
+</body>
+</html>

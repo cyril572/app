@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>User Profile</title>
+<link rel="stylesheet" href="profile.css">
+<style>
+/* :root {
+  --bg: #f0f2f5;
+  --card: #ffffff;
+  --text: #000;
+  --blue: #1877f2;
+}
+.dark {
+  --bg: #18191a;
+  --card: #242526;
+  --text: #e4e6eb;
+}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+.header {
+  background: var(--blue);
+  color: white;
+  padding: 10px;
+  text-align: center;
+  font-size: 20px;
+}
+.toggle {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: white;
+  color: var(--blue);
+  border: none;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.profile {
+  width: 400px;
+  margin: 20px auto;
+  background: var(--card);
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+}
+.profile img {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.stats {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 20px;
+}
+.stat span {
+  font-size: 24px;
+  font-weight: bold;
+} */
+</style>
+</head>
+<body>
+<div class="header">Profile</div>
+<button class="toggle" onclick="toggleMode()">🌙</button>
+
+<div class="profile">
+  <img id="photo" src="" alt="Profile Picture">?
+  <h2 id="username">Username</h2>
+  <p id="bio">Bio</p>
+  <div class="stats">
+    <div class="stat"><span id="friends">0</span><br>Friends</div>
+    <div class="stat"><span id="likes">0</span><br>Likes</div>
+  </div>
+
+   <p><a href="home.html"> Go TO Home</a></p>
+</div>
+
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+// Firebase Config - REPLACE WITH YOUR OWN
+const firebaseConfig = {
+   apiKey: "AIzaSyAygGBBR5HieXwdsL9f7M8uhaoh-mYHSuc",
+        authDomain: "website-53417.firebaseapp.com",
+        projectId: "website-53417",
+        storageBucket: "website-53417.firebasestorage.app",
+        messagingSenderId: "1049856174962",
+        appId: "1:1049856174962:web:04fdd8707515fdbe6a8beb",
+        measurementId: "G-WPEBYN7643"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// Dark mode
+function toggleMode() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("mode", document.body.classList.contains("dark") ? "dark" : "light");
+}
+window.onload = () => {
+  if(localStorage.getItem("mode") === "dark") document.body.classList.add("dark");
+};
+
+// Auth check
+auth.onAuthStateChanged(user => {
+  if(!user) {
+    window.location.href = "login.html";
+  } else {
+    loadProfile(user.uid);
+  }
+});
+
+// Load profile data
+function loadProfile(uid) {
+  db.collection("users").doc(uid).get().then(doc => {
+    if(doc.exists){
+      const data = doc.data();
+      document.getElementById("username").innerText = data.username || "No Name";
+      document.getElementById("bio").innerText = data.bio || "No bio yet";
+      document.getElementById("friends").innerText = data.friendsCount || 0;
+      document.getElementById("likes").innerText = data.likesCount || 0;
+      if(data.photoURL) document.getElementById("photo").src = data.photoURL;
+      else document.getElementById("photo").src = "https://via.placeholder.com/120";
+    }
+  });
+}
+</script>
+</body>
+</html>
